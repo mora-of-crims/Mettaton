@@ -9,9 +9,9 @@ html,body{height:100%;color:var(--t);font-family:"Trebuchet MS",system-ui,sans-s
 body{display:flex;flex-direction:column;background:radial-gradient(circle at 15% 0,#3a0a5e 0,transparent 50%),radial-gradient(circle at 95% 100%,#60094a 0,transparent 50%),var(--bg);padding-top:env(safe-area-inset-top)}
 header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #ff2bd666;box-shadow:0 0 22px #ff2bd644;background:#0a0014d9}
 header img{image-rendering:pixelated;background:#000;width:48px;height:48px;border-radius:50%;border:2px solid var(--p);box-shadow:0 0 14px var(--p)}
-header div{flex:1}
+header div{flex:1;min-width:0}
 h1{font-size:21px;letter-spacing:4px;color:#fff;text-shadow:0 0 6px var(--p),0 0 20px var(--p)}
-small{color:var(--c);font-size:11px;text-shadow:0 0 6px var(--c)}
+small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c);font-size:11px;text-shadow:0 0 6px var(--c)}
 button{font:inherit;cursor:pointer}
 .ic{background:none;border:1px solid var(--v);color:var(--t);border-radius:10px;padding:6px 11px;font-size:18px;box-shadow:0 0 8px #9d4dff66}
 #log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -33,12 +33,12 @@ dialog input,dialog textarea{width:100%;display:block;border-radius:10px;padding
 .row .ok{background:linear-gradient(135deg,var(--p),var(--v));border:0;color:#fff}
 @media(prefers-reduced-motion:reduce){.typing{animation:none}}
 </style></head><body>
-<header><img src="avatar.png" alt=""><div><h1>МЕТТАТОН</h1><small>★ шоу Меттатона и Глэм в прямом эфире ★</small></div><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
+<header><img src="avatar.png" alt=""><div><h1>МЕТТАТОН</h1><small>★ онлайн ★</small></div><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
 <div id="log"></div>
 <form id="f"><textarea id="q" rows="1" placeholder="Скажи что-нибудь, Глэм…"></textarea><button id="send" aria-label="Отправить">➤</button></form>
 <dialog id="set"><h1 style="font-size:18px">Закулисье</h1>
 <label>Gemini API-ключ (хранится только в твоём телефоне)</label><input id="key" type="password" autocomplete="off">
-<label>Модель</label><input id="model" placeholder="gemini-2.5-flash">
+<label>Модель</label><input id="model" placeholder="gemini-3.5-flash-lite">
 <label>Как тебя зовут?</label><input id="name" placeholder="Глэм">
 <label>Досье: что Меттатон должен помнить о тебе всегда</label><textarea id="mem" rows="5" placeholder="Любимые цвета, работа, планы, привычки…"></textarea>
 <label>Личность (пусто = взять из personality.txt)</label><textarea id="pers" rows="5"></textarea>
@@ -48,7 +48,7 @@ const $=s=>document.querySelector(s),log=$('#log');
 const L=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const S=(k,v)=>{try{localStorage.setItem(k,v)}catch{alert('Не удалось сохранить данные')}};
 let hist=JSON.parse(L('hist')||'[]'),busy=false;
-const cfg=()=>({key:L('key')||'',model:L('model')||'gemini-2.5-flash',name:L('name')||'',mem:L('mem')||'',pers:L('pers')||''});
+const cfg=()=>({key:L('key')||'',model:(!L('model')||L('model')=='gemini-2.5-flash')?'gemini-3.5-flash-lite':L('model'),name:L('name')||'',mem:L('mem')||'',pers:L('pers')||''});
 function add(role,text){const d=document.createElement('div');d.className='m '+(role=='user'?'u':'a');d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d}
 async function persona(){const c=cfg();if(c.pers)return c.pers;try{return await(await fetch('personality.txt')).text()}catch{return 'Ты — Меттатон, гламурный робот-шоумен и личный ассистент.'}}
 async function send(text){
