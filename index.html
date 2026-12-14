@@ -49,7 +49,8 @@ const L=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const S=(k,v)=>{try{localStorage.setItem(k,v)}catch{alert('Не удалось сохранить данные')}};
 let hist=JSON.parse(L('hist')||'[]'),busy=false;
 const cfg=()=>({key:L('key')||'',model:(!L('model')||L('model')=='gemini-2.5-flash')?'gemini-3.5-flash-lite':L('model'),name:L('name')||'',mem:L('mem')||'',pers:L('pers')||''});
-function add(role,text){const d=document.createElement('div');d.className='m '+(role=='user'?'u':'a');d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d}
+const md=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^[ \t]*[*-] /gm,'• ').replace(/^#{1,6} (.*)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(\S(?:[^*\n]*?\S)?)\*/g,'<i>$1</i>');
+function add(role,text){const d=document.createElement('div');d.className='m '+(role=='user'?'u':'a');role=='user'?d.textContent=text:d.innerHTML=md(text);log.append(d);log.scrollTop=log.scrollHeight;return d}
 async function persona(){const c=cfg();if(c.pers)return c.pers;try{return await(await fetch('personality.txt')).text()}catch{return 'Ты — Меттатон, гламурный робот-шоумен и личный ассистент.'}}
 async function send(text){
  const c=cfg();if(!c.key){$('#set').showModal();return}
@@ -60,7 +61,7 @@ async function send(text){
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist})});
   const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
   const out=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'(пустой ответ — возможно, сработал фильтр, попробуй переформулировать)';
-  hist.push({role:'model',parts:[{text:out}]});S('hist',JSON.stringify(hist));w.textContent=out;
+  hist.push({role:'model',parts:[{text:out}]});S('hist',JSON.stringify(hist));w.innerHTML=md(out);
  }catch(e){hist.pop();w.textContent='⚡ Технические неполадки, Глэм! '+e.message}
  w.classList.remove('typing');busy=false;
 }
