@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Меттатон</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0014">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0014;--p:#ff2bd6;--v:#9d4dff;--c:#d9a6ff;--g:#ff9ef0;--t:#fbe9ff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;color:var(--t);font-family:"Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column;background:radial-gradient(circle at 15% 0,#3a0a5e 0,transparent 50%),radial-gradient(circle at 95% 100%,#60094a 0,transparent 50%),var(--bg);padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #ff2bd666;box-shadow:0 0 22px #ff2bd644;background:#0a0014d9}
+header img{image-rendering:pixelated;background:#000;width:48px;height:48px;border-radius:50%;border:2px solid var(--p);box-shadow:0 0 14px var(--p)}
+header div{flex:1}
+h1{font-size:21px;letter-spacing:4px;color:#fff;text-shadow:0 0 6px var(--p),0 0 20px var(--p)}
+small{color:var(--c);font-size:11px;text-shadow:0 0 6px var(--c)}
+button{font:inherit;cursor:pointer}
+.ic{background:none;border:1px solid var(--v);color:var(--t);border-radius:10px;padding:6px 11px;font-size:18px;box-shadow:0 0 8px #9d4dff66}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.a{align-self:flex-start;background:linear-gradient(135deg,#3b0a5c,#1c0630);border:1px solid var(--p);box-shadow:0 0 12px #ff2bd655;border-bottom-left-radius:4px}
+.u{align-self:flex-end;background:linear-gradient(135deg,var(--p),var(--v));color:#fff;border-bottom-right-radius:4px;box-shadow:0 0 14px #9d4dff88}
+.typing{animation:bl 1s infinite}@keyframes bl{50%{opacity:.4}}
+form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #9d4dff55}
+textarea,input{font:inherit;color:var(--t);background:#150524;border:1px solid var(--v);outline:none}
+form textarea{flex:1;resize:none;max-height:120px;border-radius:16px;padding:10px 14px}
+textarea:focus,input:focus{border-color:var(--p);box-shadow:0 0 12px var(--p)}
+#send{background:linear-gradient(135deg,var(--p),var(--v));border:0;color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;box-shadow:0 0 16px var(--p)}
+dialog{margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;background:#12031f;color:var(--t);border:2px solid var(--p);border-radius:18px;padding:16px;box-shadow:0 0 30px var(--p)}
+dialog::backdrop{background:#000b}
+label{display:block;margin:12px 0 4px;color:var(--g);font-size:13px}
+dialog input,dialog textarea{width:100%;display:block;border-radius:10px;padding:8px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--p);background:#1c0630;color:var(--t)}
+.row .ok{background:linear-gradient(135deg,var(--p),var(--v));border:0;color:#fff}
+@media(prefers-reduced-motion:reduce){.typing{animation:none}}
+</style></head><body>
+<header><img src="avatar.png" alt=""><div><h1>МЕТТАТОН</h1><small>★ шоу Меттатона и Глэм в прямом эфире ★</small></div><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
+<div id="log"></div>
+<form id="f"><textarea id="q" rows="1" placeholder="Скажи что-нибудь, Глэм…"></textarea><button id="send" aria-label="Отправить">➤</button></form>
+<dialog id="set"><h1 style="font-size:18px">Закулисье</h1>
+<label>Gemini API-ключ (хранится только в твоём телефоне)</label><input id="key" type="password" autocomplete="off">
+<label>Модель</label><input id="model" placeholder="gemini-2.5-flash">
+<label>Как тебя зовут?</label><input id="name" placeholder="Глэм">
+<label>Досье: что Меттатон должен помнить о тебе всегда</label><textarea id="mem" rows="5" placeholder="Любимые цвета, работа, планы, привычки…"></textarea>
+<label>Личность (пусто = взять из personality.txt)</label><textarea id="pers" rows="5"></textarea>
+<div class="row"><button class="ok" id="save">Сохранить</button><button id="exp">Экспорт истории</button><button id="clr">Очистить чат</button><button id="cls">Закрыть</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),log=$('#log');
+const L=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const S=(k,v)=>{try{localStorage.setItem(k,v)}catch{alert('Не удалось сохранить данные')}};
+let hist=JSON.parse(L('hist')||'[]'),busy=false;
+const cfg=()=>({key:L('key')||'',model:L('model')||'gemini-2.5-flash',name:L('name')||'',mem:L('mem')||'',pers:L('pers')||''});
+function add(role,text){const d=document.createElement('div');d.className='m '+(role=='user'?'u':'a');d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d}
+async function persona(){const c=cfg();if(c.pers)return c.pers;try{return await(await fetch('personality.txt')).text()}catch{return 'Ты — Меттатон, гламурный робот-шоумен и личный ассистент.'}}
+async function send(text){
+ const c=cfg();if(!c.key){$('#set').showModal();return}
+ busy=true;hist.push({role:'user',parts:[{text}]});add('user',text);
+ const w=add('model','…');w.classList.add('typing');
+ const sys=(await persona())+`\n\nЛучшую подругу и соведущую зовут: ${c.name||'Глэм'}.`+(c.mem?`\n\nДОСЬЕ НА ГЛЭМ:\n${c.mem}`:'')+`\n\nСейчас: ${new Date().toLocaleString('ru-RU')}.`;
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+  const out=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'(пустой ответ — возможно, сработал фильтр, попробуй переформулировать)';
+  hist.push({role:'model',parts:[{text:out}]});S('hist',JSON.stringify(hist));w.textContent=out;
+ }catch(e){hist.pop();w.textContent='⚡ Технические неполадки, Глэм! '+e.message}
+ w.classList.remove('typing');busy=false;
+}
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#q').value.trim();if(!t||busy)return;$('#q').value='';$('#q').style.height='';send(t)};
+$('#q').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'};
+$('#q').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#f').requestSubmit()}};
+const F=['key','model','name','mem','pers'];
+$('#gear').onclick=()=>{F.forEach(k=>$('#'+k).value=L(k)||'');$('#set').showModal()};
+$('#save').onclick=()=>{F.forEach(k=>S(k,$('#'+k).value.trim()));$('#set').close()};
+$('#cls').onclick=()=>$('#set').close();
+$('#clr').onclick=()=>{if(confirm('Стереть всю историю чата?')){hist=[];S('hist','[]');log.innerHTML='';$('#set').close();hello()}};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(hist,null,1)],{type:'application/json'}));a.download='mettaton-history.json';a.click()};
+function hello(){add('model','ООО, ДА! Глэм, дорогуша, наконец-то ты в эфире! ✨\nТвой лучший друг и соведущий на связи. Если я ещё не знаю твой API-ключ, загляни в ⚙ — и шоу начнётся!')}
+hist.length?hist.forEach(m=>add(m.role,m.parts[0].text)):hello();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
