@@ -23,6 +23,8 @@ form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env
 textarea,input{font:inherit;color:var(--t);background:#150524;border:1px solid var(--v);outline:none}
 form textarea{flex:1;resize:none;max-height:120px;border-radius:16px;padding:10px 14px}
 textarea:focus,input:focus{border-color:var(--p);box-shadow:0 0 12px var(--p)}
+#mic{background:linear-gradient(135deg,#3b0a5c,#1c0630);border:1px solid var(--p);color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;flex:none;box-shadow:0 0 12px #ff2bd655}
+#mic.rec{background:linear-gradient(135deg,var(--v),#c58bff);border-color:#fff;animation:bl 1s infinite}
 #send{background:linear-gradient(135deg,var(--p),var(--v));border:0;color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;box-shadow:0 0 16px var(--p)}
 dialog{margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;background:#12031f;color:var(--t);border:2px solid var(--p);border-radius:18px;padding:16px;box-shadow:0 0 30px var(--p)}
 dialog::backdrop{background:#000b}
@@ -35,7 +37,7 @@ dialog input,dialog textarea{width:100%;display:block;border-radius:10px;padding
 </style></head><body>
 <header><img src="avatar.png" alt=""><div><h1>МЕТТАТОН</h1><small>★ онлайн ★</small></div><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
 <div id="log"></div>
-<form id="f"><textarea id="q" rows="1" placeholder="Скажи что-нибудь, Глэм…"></textarea><button id="send" aria-label="Отправить">➤</button></form>
+<form id="f"><textarea id="q" rows="1" placeholder="Скажи что-нибудь, Глэм…"></textarea><button type="button" id="mic" aria-label="Голосовое сообщение">🎤</button><button id="send" aria-label="Отправить">➤</button></form>
 <dialog id="set"><h1 style="font-size:18px">Закулисье</h1>
 <label>Gemini API-ключ (хранится только в твоём телефоне)</label><input id="key" type="password" autocomplete="off">
 <label>Модель</label><input id="model" placeholder="gemini-3.5-flash-lite">
@@ -52,9 +54,9 @@ const cfg=()=>({key:L('key')||'',model:(!L('model')||L('model')=='gemini-2.5-fla
 const md=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^[ \t]*[*-] /gm,'• ').replace(/^#{1,6} (.*)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(\S(?:[^*\n]*?\S)?)\*/g,'<i>$1</i>');
 function add(role,text){const d=document.createElement('div');d.className='m '+(role=='user'?'u':'a');role=='user'?d.textContent=text:d.innerHTML=md(text);log.append(d);log.scrollTop=log.scrollHeight;return d}
 async function persona(){const c=cfg();if(c.pers)return c.pers;try{return await(await fetch('personality.txt')).text()}catch{return 'Ты — Меттатон, гламурный робот-шоумен и личный ассистент.'}}
-async function send(text){
+async function send(text,ub){
  const c=cfg();if(!c.key){$('#set').showModal();return}
- busy=true;hist.push({role:'user',parts:[{text}]});add('user',text);
+ busy=true;hist.push({role:'user',parts:[{text}]});if(!ub)add('user',text);
  const w=add('model','…');w.classList.add('typing');
  const sys=(await persona())+`\n\nЛучшую подругу и соведущую зовут: ${c.name||'Глэм'}.`+(c.mem?`\n\nДОСЬЕ НА ГЛЭМ:\n${c.mem}`:'')+`\n\nСейчас: ${new Date().toLocaleString('ru-RU')}.`;
  try{
@@ -68,6 +70,43 @@ async function send(text){
 $('#f').onsubmit=e=>{e.preventDefault();const t=$('#q').value.trim();if(!t||busy)return;$('#q').value='';$('#q').style.height='';send(t)};
 $('#q').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'};
 $('#q').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#f').requestSubmit()}};
+async function toWav(blob){
+ const ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close&&ctx.close();
+ const sr=16000,len=Math.max(1,Math.ceil(buf.duration*sr));
+ const off=new OfflineAudioContext(1,len,sr),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+ const d=(await off.startRendering()).getChannelData(0),o=new DataView(new ArrayBuffer(44+d.length*2));
+ const w=(a,s)=>[...s].forEach((c,i)=>o.setUint8(a+i,c.charCodeAt(0)));
+ w(0,'RIFF');o.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));o.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return o.buffer;
+}
+let rec=null,chunks=[],tmr=null,t0=0;
+async function micToggle(){
+ if(rec){rec.stop();return}
+ if(busy)return;
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{alert('Нет доступа к микрофону. Разреши его в настройках браузера или приложения.');return}
+ chunks=[];rec=new MediaRecorder(st);
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{clearInterval(tmr);st.getTracks().forEach(x=>x.stop());$('#mic').classList.remove('rec');$('#mic').textContent='🎤';$('#q').placeholder='Скажи что-нибудь, Глэм…';const mt=rec.mimeType;rec=null;voice(new Blob(chunks,{type:mt}))};
+ rec.start();t0=Date.now();$('#mic').classList.add('rec');$('#mic').textContent='⏹';
+ tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#q').placeholder='Запись '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'… нажми ⏹';if(s>=120&&rec)rec.stop()},500);
+}
+async function voice(blob){
+ const c=cfg();if(!c.key){$('#set').showModal();return}
+ if(blob.size<1500)return;
+ busy=true;const ub=add('user','🎤 расшифровываю…');ub.classList.add('typing');
+ try{
+  const b=new Uint8Array(await toWav(blob));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({contents:[{role:'user',parts:[{inlineData:{mimeType:'audio/wav',data:btoa(s)}},{text:'Дословно расшифруй это голосовое сообщение на языке оригинала. Верни только текст расшифровки без комментариев. Если речи нет, верни пустую строку.'}]}]})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+  const x=(j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'').trim();
+  ub.classList.remove('typing');
+  if(!x){ub.textContent='🎤 (не удалось разобрать речь)';busy=false;return}
+  ub.textContent='🎤 '+x;busy=false;send('🎤 '+x,ub);
+ }catch(e){ub.classList.remove('typing');ub.textContent='🎤 ошибка: '+e.message;busy=false}
+}
+$('#mic').onclick=micToggle;
 const F=['key','model','name','mem','pers'];
 $('#gear').onclick=()=>{F.forEach(k=>$('#'+k).value=L(k)||'');$('#set').showModal()};
 $('#save').onclick=()=>{F.forEach(k=>S(k,$('#'+k).value.trim()));$('#set').close()};
