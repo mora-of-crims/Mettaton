@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0a0014">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0a0014;--p:#ff2bd6;--v:#9d4dff;--g:#ff9ef0;--sc:#d9a6ff;--t:#fbe9ff;--hb:1px solid #ff2bd666;--c1:#1d0638;--c2:#0a0014;--ub:#ff2bd6;--ub2:#9d4dff;--ubr:#ff6be4;--ab:#3b0a5c;--ab2:#1c0630;--abr:#ff2bd6;--hd:#1a0530;--hd2:#0a0014;--ac:#ff2bd6;--inbg:#150524;--intx:#fbe9ff;--ph:#b88ad6;--dlg:#12031f}
+:root{--bg:#0a0014;--p:#ff2bd6;--v:#9d4dff;--g:#ff9ef0;--sc:#d9a6ff;--t:#fbe9ff;--hb:1px solid #ff2bd666;--c1:#1d0638;--c2:#0a0014;--ub:#ff2bd6;--ub2:#9d4dff;--ubr:#ff6be4;--ab:#3b0a5c;--ab2:#1c0630;--abr:#ff2bd6;--hd:#1a0530;--hd2:#0a0014;--ac:#ff2bd6;--inbg:#150524;--intx:#fbe9ff;--ph:#b88ad6;--bi:#fbe9ff;--bon:#fff;--dlg:#12031f}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;color:var(--t);font-family:"Trebuchet MS",system-ui,sans-serif}
 body{display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)}
@@ -56,11 +56,39 @@ dialog textarea:focus,dialog input:focus{border-color:var(--g)}
 #lock input{width:160px;text-align:center;font:inherit;font-size:24px;letter-spacing:8px;padding:10px;border-radius:12px;border:3px solid var(--ac);background:var(--inbg);color:var(--intx)}
 @media(prefers-reduced-motion:reduce){.blink,.rec,.dots span{animation:none!important}}
 header{box-shadow:0 0 22px #ff2bd644}header img{image-rendering:pixelated;box-shadow:0 0 14px var(--p)}#st{text-shadow:0 0 6px var(--sc)}.a .m{box-shadow:0 0 12px #ff2bd655}.u .m{box-shadow:0 0 14px #9d4dff88}#send{background:linear-gradient(135deg,var(--p),var(--v));color:#fff;border:0;box-shadow:0 0 16px var(--p)}
+
+/* ---- кнопки в поле ввода, запись, плавные анимации ---- */
+.bar button{width:38px;height:40px;background:none;border:0;color:var(--bi);box-shadow:none;font-size:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.bar button:hover{filter:none;transform:none}
+.bar button:active{transform:scale(.88)}
+.bar button svg{width:20px;height:20px;display:block}
+.bar button.on{background:var(--ac);color:var(--bon)}
+.bar button.rec{background:var(--ac);color:var(--bon);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 65%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.eq rect{transform-box:fill-box;transform-origin:center;animation:eq 1s ease-in-out infinite}
+.eq rect:nth-child(2){animation-delay:.15s}.eq rect:nth-child(3){animation-delay:.3s}.eq rect:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+#send{display:grid;place-items:center;font-size:0;padding:0}
+#send svg{width:22px;height:22px;display:block}
+.ic{display:grid;place-items:center;font-size:0}.ic svg,#navmatch svg,#jump svg{display:block}
+#navmatch{display:grid;place-items:center;width:32px;height:32px;font-size:0;color:var(--t)}
+#jump{display:grid;place-items:center;font-size:0}
+button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background-color .25s ease,color .25s ease,opacity .25s ease,box-shadow .25s ease,filter .2s ease}
+.w.new{animation:pop .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+dialog[open]{animation:dpop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes dpop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+dialog[open]::backdrop{animation:bk .28s ease}@keyframes bk{from{opacity:0}}
+#st.blink{animation:bl 1.4s ease-in-out infinite}
+.dots span{animation:dot 1.2s ease-in-out infinite}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+.bar{transition:border-color .3s ease,box-shadow .3s ease}
+@media(prefers-reduced-motion:reduce){.w.new,dialog[open],.rec,.eq rect{animation:none!important}}
 </style></head><body>
-<header><img src="avatar.png" alt=""><div class="ti"><h1>МЕТТАТОН</h1><span id="st">★ онлайн ★</span></div><button class="ic" id="sbt" aria-label="Поиск">⌕</button><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
-<div id="sb"><input id="sq" placeholder="Поиск по переписке…"><span id="sinfo" aria-live="polite"></span><button id="navmatch" type="button" aria-label="Следующее совпадение">↓</button></div>
-<div id="log"></div><button id="jump" type="button" aria-label="В конец переписки">↓</button>
-<form id="f"><div class="bar"><button type="button" id="att" aria-label="Добавить фото" title="Добавить фото">＋</button><input type="file" id="attf" accept="image/*" style="display:none"><textarea id="q" rows="1" placeholder="Скажи что-нибудь…"></textarea><button type="button" id="mic" aria-label="Записать голосовое" title="Записать голосовое">♩</button></div><button id="send" aria-label="Отправить">➤</button></form>
+<header><img src="avatar.png" alt=""><div class="ti"><h1>МЕТТАТОН</h1><span id="st">★ онлайн ★</span></div><button class="ic" id="sbt" aria-label="Поиск"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="ic" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></header>
+<div id="sb"><input id="sq" placeholder="Поиск по переписке…"><span id="sinfo" aria-live="polite"></span><button id="navmatch" type="button" aria-label="Следующее совпадение"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div id="log"></div><button id="jump" type="button" aria-label="В конец переписки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<form id="f"><div class="bar"><button type="button" id="att" aria-label="Добавить фото" title="Добавить фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.4-8.5"/></svg></button><input type="file" id="attf" accept="image/*" style="display:none"><textarea id="q" rows="1" placeholder="Скажи что-нибудь…"></textarea><button type="button" id="mic" aria-label="Записать голосовое" title="Записать голосовое"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><button id="send" aria-label="Отправить"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
 <dialog id="ed"><h2>Изменить сообщение</h2><textarea id="edt" rows="5"></textarea><div class="row"><button class="ok" id="eds">Сохранить</button><button id="edc">Отмена</button></div></dialog>
 <dialog id="set"><h2>Настройки</h2>
 <label>Gemini API-ключ (хранится только в твоём телефоне)</label><input id="key" type="password" autocomplete="off">
@@ -96,11 +124,12 @@ const setSt=on=>{const s=$('#st');s.textContent=on?(voiceMode?"★ слушае�
 function typ(on,l){let e=$('#typ');if(!on){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='typ';e.className='w a';log.append(e)}e.innerHTML='<div class="m"><span class="dots"><span></span><span></span><span></span></span>'+(l?' '+l:'')+'</div>';log.scrollTop=log.scrollHeight}
 function errb(t){const d=document.createElement('div');d.className='err';d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
 async function copy(t,b){const s=clean(t).replace(/\[\[img:.+?\]\]/g,'').trim();try{await navigator.clipboard.writeText(s)}catch{const x=document.createElement('textarea');x.value=s;document.body.append(x);x.select();document.execCommand('copy');x.remove()}const o=b.innerHTML;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';setTimeout(()=>b.innerHTML=o,1200)}
+let rc=0;
 function bub(i){const m=hist[i];if(m.h)return null;const t=m.parts[0].text,u=m.role=='user';
  const w=document.createElement('div');w.dataset.i=i;w.className='w '+(u?'u':'a');let h=md(t);if(q)h=h.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi'),'<mark>$1</mark>');
  w.innerHTML='<div class="m">'+(m.imageData?'<img class="photo" src="data:image/jpeg;base64,'+m.imageData+'" alt="Отправленное фото">':'')+h+'</div><time class="time">'+(m.ts?new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'')+'</time><div class="acts"></div>';const a=w.querySelector('.acts');
  const icons={copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',delete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>'};const b=(key,label,f)=>{const x=document.createElement('button');x.innerHTML=icons[key];x.title=label;x.setAttribute('aria-label',label);x.onclick=()=>f(x);a.append(x)};b('copy','Копировать',x=>copy(t,x));if(u){b('edit','Изменить',()=>edit(i));b('delete','Удалить',()=>del(i))}return w}
-function render(){log.innerHTML='';matchIndexes=[];hist.forEach((m,i)=>{if(!m.h&&q&&String(m.parts?.[0]?.text||'').toLowerCase().includes(q))matchIndexes.push(i);const w=bub(i);if(w){if(q){const t=m.parts?.[0]?.text||'',rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi');const el=w.querySelector('.m');el.innerHTML=el.innerHTML.replace(rx,'<mark>$1</mark>')}log.append(w)}});$('#sinfo').textContent=q?(matchIndexes.length?`${matchPos+1}/${matchIndexes.length} · ${matchIndexes.length} сообщ.`:'0 сообщений') :'';if((!hist.some(m=>!m.h)||!L('key'))&&!q){const w=document.createElement('div');w.className='w a';w.innerHTML='<div class="m">'+md(HELLO)+'</div>';log.append(w)}if(q&&matchIndexes.length){const el=log.querySelector(`[data-i="${matchIndexes[matchPos]}"]`)||log.children[matchIndexes[matchPos]];if(el)el.scrollIntoView({block:'center'})}else if(!q)log.scrollTop=log.scrollHeight;updateJump()}
+function render(){const rc0=rc;log.innerHTML='';matchIndexes=[];hist.forEach((m,i)=>{if(!m.h&&q&&String(m.parts?.[0]?.text||'').toLowerCase().includes(q))matchIndexes.push(i);const w=bub(i);if(w){if(q){const t=m.parts?.[0]?.text||'',rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi');const el=w.querySelector('.m');el.innerHTML=el.innerHTML.replace(rx,'<mark>$1</mark>')}if(rc0&&hist.length-rc0>0&&hist.length-rc0<=2&&i>=rc0)w.classList.add('new');log.append(w)}});rc=hist.length;$('#sinfo').textContent=q?(matchIndexes.length?`${matchPos+1}/${matchIndexes.length} · ${matchIndexes.length} сообщ.`:'0 сообщений') :'';if((!hist.some(m=>!m.h)||!L('key'))&&!q){const w=document.createElement('div');w.className='w a';w.innerHTML='<div class="m">'+md(HELLO)+'</div>';log.append(w)}if(q&&matchIndexes.length){const el=log.querySelector(`[data-i="${matchIndexes[matchPos]}"]`)||log.children[matchIndexes[matchPos]];if(el)el.scrollIntoView({block:'center'})}else if(!q){if(rc0&&hist.length>rc0)log.scrollTo({top:log.scrollHeight,behavior:'smooth'});else log.scrollTop=log.scrollHeight}updateJump()}
 const save=()=>S('hist',JSON.stringify(hist));
 function edit(i){if(busy)return;ei=i;$('#edt').value=hist[i].parts[0].text;$('#ed').showModal()}
 $('#edc').onclick=()=>$('#ed').close();
@@ -136,15 +165,16 @@ async function toWav(blob){
  return o.buffer;
 }
 let rec=null,chunks=[],tmr=null,t0=0;
+const MIC_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,WAVE_SVG=`<svg class="eq" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="4" width="3" height="16" rx="1.5"/><rect x="8" y="4" width="3" height="16" rx="1.5"/><rect x="13" y="4" width="3" height="16" rx="1.5"/><rect x="18" y="4" width="3" height="16" rx="1.5"/></svg>`;
 async function micToggle(){
  if(rec){rec.stop();return}
  if(busy)return;
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{alert('Нет доступа к микрофону. Разреши его в настройках браузера или приложения.');return}
  chunks=[];rec=new MediaRecorder(st);
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{clearInterval(tmr);st.getTracks().forEach(x=>x.stop());$('#mic').classList.remove('rec');$('#mic').textContent='♩';$('#q').placeholder=PH;const mt=rec.mimeType;rec=null;voice(new Blob(chunks,{type:mt}))};
- rec.start();t0=Date.now();$('#mic').classList.add('rec');$('#mic').textContent='⏹';
- tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#q').placeholder='Запись '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'… нажми ⏹';if(s>=120&&rec)rec.stop()},500);
+ rec.onstop=()=>{clearInterval(tmr);st.getTracks().forEach(x=>x.stop());$('#mic').classList.remove('rec');$('#mic').innerHTML=MIC_SVG;$('#q').placeholder=PH;const mt=rec.mimeType;rec=null;voice(new Blob(chunks,{type:mt}))};
+ rec.start();t0=Date.now();$('#mic').classList.add('rec');$('#mic').innerHTML=WAVE_SVG;
+ tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#q').placeholder='Запись '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'… нажми, чтобы остановить';if(s>=120&&rec)rec.stop()},500);
 }
 
 $('#mic').onclick=micToggle;
