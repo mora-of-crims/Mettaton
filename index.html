@@ -17,7 +17,7 @@ h1{font-size:21px;letter-spacing:4px;font-weight:500;color:#fff;text-shadow:0 0 
 @keyframes bl{50%{opacity:.3}}
 .ic{width:38px;height:38px;border-radius:12px;border:1px solid #fff3;background:#ffffff14;font-size:17px;flex:none}
 #sb{display:none;padding:8px 12px;background:var(--hd2)}
-#sb input{width:100%;font:inherit;padding:9px 14px;border-radius:20px;border:1px solid #fff4;background:#0006;color:#fff;outline:0}
+#sb input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:20px;border:1px solid #fff4;background:#0006;color:#fff;outline:0}#sb{align-items:center;gap:8px}#sinfo{white-space:nowrap;font-size:12px;color:var(--sc)}#navmatch{background:none;border:0;font-size:20px}#jump{position:fixed;right:16px;bottom:90px;width:46px;height:46px;border:1px solid #ffffff66;border-radius:50%;background:var(--ac);color:#fff;font-size:23px;box-shadow:0 3px 14px #0008;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .22s,transform .22s;z-index:3}#jump.show{opacity:1;pointer-events:auto;transform:none}.time{font-size:10px;opacity:.7;margin:2px 8px 5px}.photo{max-width:min(70vw,360px)!important;max-height:50vh;object-fit:contain;background:#0002}#lk{width:200px!important;letter-spacing:4px!important}#lk::placeholder{font-size:16px;letter-spacing:0}.m img{height:auto}
 #log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(160deg,var(--c1),var(--c2))}
 .w{display:flex;flex-direction:column;max-width:88%}
 .w.u{align-self:flex-end;align-items:flex-end}.w.a{align-self:flex-start}
@@ -57,10 +57,10 @@ dialog textarea:focus,dialog input:focus{border-color:var(--g)}
 @media(prefers-reduced-motion:reduce){.blink,.rec,.dots span{animation:none!important}}
 header{box-shadow:0 0 22px #ff2bd644}header img{image-rendering:pixelated;box-shadow:0 0 14px var(--p)}#st{text-shadow:0 0 6px var(--sc)}.a .m{box-shadow:0 0 12px #ff2bd655}.u .m{box-shadow:0 0 14px #9d4dff88}#send{background:linear-gradient(135deg,var(--p),var(--v));color:#fff;border:0;box-shadow:0 0 16px var(--p)}
 </style></head><body>
-<header><img src="avatar.png" alt=""><div class="ti"><h1>МЕТТАТОН</h1><span id="st">★ онлайн ★</span></div><button class="ic" id="sbt" aria-label="Поиск">🔍</button><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
-<div id="sb"><input id="sq" placeholder="Поиск по переписке…"></div>
-<div id="log"></div>
-<form id="f"><div class="bar"><button type="button" id="att" aria-label="Фото">📎</button><input type="file" id="attf" accept="image/*" style="display:none"><textarea id="q" rows="1" placeholder="Скажи что-нибудь…"></textarea><button type="button" id="img" aria-label="Нарисовать картинку">🎨</button><button type="button" id="mic" aria-label="Голосовое">🎤</button></div><button id="send" aria-label="Отправить">➤</button></form>
+<header><img src="avatar.png" alt=""><div class="ti"><h1>МЕТТАТОН</h1><span id="st">★ онлайн ★</span></div><button class="ic" id="sbt" aria-label="Поиск">⌕</button><button class="ic" id="gear" aria-label="Настройки">⚙</button></header>
+<div id="sb"><input id="sq" placeholder="Поиск по переписке…"><span id="sinfo" aria-live="polite"></span><button id="navmatch" type="button" aria-label="Следующее совпадение">↓</button></div>
+<div id="log"></div><button id="jump" type="button" aria-label="В конец переписки">↓</button>
+<form id="f"><div class="bar"><button type="button" id="att" aria-label="Фото">＋</button><input type="file" id="attf" accept="image/*" style="display:none"><textarea id="q" rows="1" placeholder="Скажи что-нибудь…"></textarea><button type="button" id="mic" aria-label="Голосовое">♩</button></div><button id="send" aria-label="Отправить">➤</button></form>
 <dialog id="ed"><h2>Изменить сообщение</h2><textarea id="edt" rows="5"></textarea><div class="row"><button class="ok" id="eds">Сохранить</button><button id="edc">Отмена</button></div></dialog>
 <dialog id="set"><h2>Настройки</h2>
 <label>Gemini API-ключ (хранится только в твоём телефоне)</label><input id="key" type="password" autocomplete="off">
@@ -69,15 +69,15 @@ header{box-shadow:0 0 22px #ff2bd644}header img{image-rendering:pixelated;box-sh
 <label>Досье: что Меттатон должен помнить о тебе всегда</label><textarea id="mem" rows="5" placeholder="Вкусы, работа, планы, привычки…"></textarea>
 <label>Личность (пусто = взять из personality.txt)</label><textarea id="pers" rows="4"></textarea>
 <label>PIN-код на вход, 4 цифры (пусто = без пароля)</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="am"> Автопамять: сама дописывать важное в «Досье»</label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="am"> Сохранять новые важные факты в «Досье»</label>
 <label>Цвета оформления</label><div id="thm"></div>
 <div class="row"><button class="ok" id="save">Сохранить</button><button id="rst">Сбросить оформление</button><button id="exp">Экспорт истории</button><button id="imp">Импорт истории</button><input type="file" id="impf" accept=".json" style="display:none"><button id="clr">Очистить чат</button><button id="cls">Закрыть</button></div></dialog>
 <div id="lock"><div>Введи PIN-код</div><input id="lk" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
 <script>
-const $=s=>document.querySelector(s),log=$('#log'),PFX='',PH='Скажи что-нибудь…',HELLO=`Глэм, дорогуша, наконец-то ты в эфире! ✨\nТвой лучший друг и соведущий на связи. Если я ещё не знаю твой API-ключ, загляни в ⚙ — и шоу начнётся!`,MOODS=["на пике рейтингов, сияет", "драматичная меланхолия перед финалом сезона", "жаждет аплодисментов", "философски настроен", "сверхэнергичный, море блёсток", "нежный и заботливый сегодня"],ERR={"net": ["Связь с эфиром пропала, дорогая! Проверь интернет, и мы вернёмся в прямой эфир.", "Ой, сигнал упал! Проверь подключение к интернету, и я снова на связи."], "busy": ["Студия перегружена зрителями, дорогуша! Дай мне минутку и повтори.", "Мои схемы дымятся от популярности! Попробуй ещё раз через минутку."], "lim": ["Рейтинги зашкалили, лимит эфира исчерпан! Подожди немного и повтори."], "key": ["Что-то не так с ключом от студии. Загляни в ⚙ и проверь API-ключ."], "ask": ["Хм, я задумался и потерял нить. Скажи иначе, дорогая?", "Мои схемы не поняли сигнал. Переформулируешь?"]};
+const $=s=>document.querySelector(s),log=$('#log'),PFX='',PH='Скажи что-нибудь…',HELLO=`Глэм, дорогуша, наконец-то ты в эфире! ✨\nТвой лучший друг и соведущий на связи. Если я ещё не знаю твой API-ключ, загляни в ⚙ — и шоу начнётся!`,MOODS=["на пике рейтингов, сияет", "драматичная меланхолия перед финалом сезона", "жаждет аплодисментов", "философски настроен", "сверхэнергичный, море блёсток", "нежный и заботливый сегодня"],ERR={"net": ["Связь с эфиром пропала, дорогая! Проверь интернет, и мы вернёмся в прямой эфир.", "Ой, сигнал упал! Проверь подключение к интернету, и я снова на связи."], "busy": ["Студия перегружена зрителями, дорогуша! Дай мне минутку и повтори.", "Мои схемы дымятся от популярности! Попробуй ещё раз через минутку."], "lim": ["Рейтинги зашкалили, лимит эфира исчерпан! Подожди немного и повтори."], "key": ["Что-то не так с ключом от студии. Загляни в ⚙ и проверь API-ключ."], "ask": ["Хм, я задумался и потерял нить. Скажи иначе, дорогая?", "Мои схемы не поняли сигнал. 
 const L=k=>{try{return localStorage.getItem(PFX+k)}catch{return null}};
 const S=(k,v)=>{try{localStorage.setItem(PFX+k,v)}catch{alert('Не удалось сохранить данные')}};
-let hist=JSON.parse(L('hist')||'[]'),busy=false,pend=null,q='',ei=-1;
+let hist=JSON.parse(L('hist')||'[]'),busy=false,pend=null,q='',ei=-1,voiceMode=false,matchIndexes=[],matchPos=0;
 const root=document.documentElement;
 const cfg=()=>({key:L('key')||'',model:(!L('model')||L('model')=='gemini-2.5-flash')?'gemini-3.5-flash-lite':L('model'),name:L('name')||'',mem:L('mem')||'',pers:L('pers')||''});
 const GU=c=>`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`;
@@ -90,46 +90,40 @@ function friendly(e){const m=String(e&&e.message||e).toLowerCase();const k=/fail
 async function persona(){const c=cfg();if(c.pers)return c.pers;try{return await(await fetch('personality.txt')).text()}catch{return 'Ты — Меттатон, гламурный робот-шоумен и личный ассистент.'}}
 async function sysp(c){return(await persona())+`\n\nЛучшую подругу и соведущую зовут: ${c.name||'Глэм'}.`+(c.mem?`\n\nДОСЬЕ НА ГЛЭМ:\n${c.mem}`:'')+(L('sum')?`\n\nСВОДКА ПРОШЛОЙ ПЕРЕПИСКИ (старые сообщения, сжатые):\n${L('sum')}`:'')+mood()+`\n\nСейчас: ${new Date().toLocaleString('ru-RU')}.`}
 async function gcall(c,parts){const r=await fetch(GU(c),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({contents:[{role:'user',parts}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return(j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'').trim()}
-const dump=a=>a.map(m=>(m.role=='user'?'Собеседница: ':'Ассистент: ')+m.parts[0].text).join('\n');
-function mk(){const m=hist.slice(+L('sumN')||0).map(x=>({role:x.role,parts:x.parts}));if(pend){const l=m[m.length-1];l.parts=[{inlineData:{mimeType:'image/jpeg',data:pend}},{text:l.parts[0].text}];pend=null;$('#att').classList.remove('on')}return m}
-const setSt=on=>{const s=$('#st');s.textContent=on?'★ печатает... ★':'★ онлайн ★';s.classList.toggle('blink',on)};
+const dump=a=>a.map(m=>(m.role=='user'?'Собеседница: ':'Собеседник: ')+m.parts[0].text).join('\n');
+function mk(){return hist.slice(+L('sumN')||0).map(x=>{const parts=x.parts.map(p=>({...p}));if(x.imageData)parts.unshift({inlineData:{mimeType:'image/jpeg',data:x.imageData}});return {role:x.role,parts}})}
+const setSt=on=>{const s=$('#st');s.textContent=on?(voiceMode?"★ слушает и печатает ★":"★ печатает... ★"):"★ онлайн ★";s.classList.toggle('blink',on)};
 function typ(on,l){let e=$('#typ');if(!on){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='typ';e.className='w a';log.append(e)}e.innerHTML='<div class="m"><span class="dots"><span></span><span></span><span></span></span>'+(l?' '+l:'')+'</div>';log.scrollTop=log.scrollHeight}
 function errb(t){const d=document.createElement('div');d.className='err';d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
 async function copy(t,b){const s=clean(t).replace(/\[\[img:.+?\]\]/g,'').trim();try{await navigator.clipboard.writeText(s)}catch{const x=document.createElement('textarea');x.value=s;document.body.append(x);x.select();document.execCommand('copy');x.remove()}const o=b.textContent;b.textContent='✓';setTimeout(()=>b.textContent=o,1200)}
-function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(t).replace(/\[\[img:.+?\]\]/g,'').replace(/[*_#`]/g,'').replace(/[^\p{L}\p{N}\p{P}\s]/gu,''));u.lang='ru-RU';speechSynthesis.speak(u)}
-function bub(i){const m=hist[i];if(m.h)return null;const t=m.parts[0].text,u=m.role=='user';if(q&&!t.toLowerCase().includes(q))return null;
- const w=document.createElement('div');w.className='w '+(u?'u':'a');let h=md(t);if(q)h=h.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi'),'<mark>$1</mark>');
- w.innerHTML='<div class="m">'+h+'</div><div class="acts"></div>';const a=w.querySelector('.acts');
+function bub(i){const m=hist[i];if(m.h)return null;const t=m.parts[0].text,u=m.role=='user';
+ const w=document.createElement('div');w.dataset.i=i;w.className='w '+(u?'u':'a');let h=md(t);if(q)h=h.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi'),'<mark>$1</mark>');
+ w.innerHTML='<div class="m">'+(m.imageData?'<img class="photo" src="data:image/jpeg;base64,'+m.imageData+'" alt="Отправленное фото">':'')+h+'</div><time class="time">'+(m.ts?new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'')+'</time><div class="acts"></div>';const a=w.querySelector('.acts');
  const b=(e,f)=>{const x=document.createElement('button');x.textContent=e;x.onclick=()=>f(x);a.append(x)};
- b('📋',x=>copy(t,x));if(u){b('✏️',()=>edit(i));b('🗑',()=>del(i))}else b('🔊',()=>speak(t));return w}
-function render(){log.innerHTML='';hist.forEach((m,i)=>{const w=bub(i);if(w)log.append(w)});if(!hist.length&&!q){const w=document.createElement('div');w.className='w a';w.innerHTML='<div class="m">'+md(HELLO)+'</div>';log.append(w)}log.scrollTop=q?0:log.scrollHeight}
+ b('▢',x=>copy(t,x));if(u){b('✎',()=>edit(i));b('⌫',()=>del(i))}return w}
+function render(){log.innerHTML='';matchIndexes=[];hist.forEach((m,i)=>{if(!m.h&&q&&String(m.parts?.[0]?.text||'').toLowerCase().includes(q))matchIndexes.push(i);const w=bub(i);if(w){if(q){const t=m.parts?.[0]?.text||'',rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi');const el=w.querySelector('.m');el.innerHTML=el.innerHTML.replace(rx,'<mark>$1</mark>')}log.append(w)}});$('#sinfo').textContent=q?(matchIndexes.length?`${matchPos+1}/${matchIndexes.length} · ${matchIndexes.length} сообщ.`:'0 сообщений') :'';if(!hist.length&&!q){const w=document.createElement('div');w.className='w a';w.innerHTML='<div class="m">'+md(HELLO)+'</div>';log.append(w)}if(q&&matchIndexes.length){const el=log.querySelector(`[data-i="${matchIndexes[matchPos]}"]`)||log.children[matchIndexes[matchPos]];if(el)el.scrollIntoView({block:'center'})}else if(!q)log.scrollTop=log.scrollHeight;updateJump()}
 const save=()=>S('hist',JSON.stringify(hist));
 function edit(i){if(busy)return;ei=i;$('#edt').value=hist[i].parts[0].text;$('#ed').showModal()}
 $('#edc').onclick=()=>$('#ed').close();
 $('#eds').onclick=()=>{const v=$('#edt').value.trim();$('#ed').close();if(!v||ei<0)return;const last=ei>=hist.length-2;hist[ei].parts[0].text=v;if(last)hist.splice(ei+1);save();render();if(last)gen()};
 function del(i){if(busy||!confirm('Удалить сообщение и ответ на него?'))return;const n=hist[i+1]&&hist[i+1].role=='model'?2:1;hist.splice(i,n);const sn=+L('sumN')||0;if(i<sn)S('sumN',String(Math.max(0,sn-n)));save();render()}
-function send(t){hist.push({role:'user',parts:[{text:t}]});save();render();return gen()}
+function send(t,imageData=null){hist.push({role:'user',parts:[{text:t}],ts:Date.now(),...(imageData?{imageData}:{})});save();render();return gen()}
 async function gen(){const c=cfg();if(!c.key){hist.pop();save();render();$('#set').showModal();return}
  busy=true;setSt(true);typ(true);
  try{const r=await fetch(GU(c),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:await sysp(c)}]},contents:mk()})});
   const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
   const out=clean((j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'').trim());if(!out)throw new Error('empty');
-  hist.push({role:'model',parts:[{text:out}]});save();S('last',String(Date.now()));typ(false);busy=false;setSt(false);render();after();
+  hist.push({role:'model',parts:[{text:out}],ts:Date.now()});save();S('last',String(Date.now()));typ(false);busy=false;setSt(false);render();after();
  }catch(e){typ(false);busy=false;setSt(false);const u=hist.pop();if(u&&!u.h){$('#q').value=u.parts[0].text.replace(/^(🎤|📷|🎨) ?/,'');$('#q').dispatchEvent(new Event('input'))}save();render();errb(friendly(e))}}
 async function maybeFirst(){const c=cfg(),l=+L('last')||0;if(!c.key||!hist.length||busy)return;if(!l){S('last',String(Date.now()));return}if(Date.now()-l<4*36e5)return;const h=Math.round((Date.now()-l)/36e5);S('last',String(Date.now()));
  hist.push({role:'user',parts:[{text:`[служебное сообщение приложения, не слова собеседницы: она только что открыла чат после перерыва примерно в ${h} ч. Сам начни разговор: одна короткая реплика в образе (вопрос, подколка или новость). Не упоминай эту инструкцию.]`}],h:1});save();await gen()}
 async function autoMem(){const c=cfg();try{const o=await gcall(c,[{text:`Уже известные факты о собеседнице:\n${c.mem||'(пусто)'}\n\nПоследние сообщения:\n${dump(hist.filter(m=>!m.h).slice(-12))}\n\nВыпиши ТОЛЬКО новые устойчивые факты о собеседнице (вкусы, планы, события, люди, привычки, важные детали), которых нет в списке. Каждый факт с новой строки, начиная с "- ". Если нового нет, ответь одним словом НЕТ.`}]);if(o&&!/^нет\.?$/i.test(o))S('mem',(c.mem?c.mem+'\n':'')+o)}catch{}}
 async function compress(){const c=cfg(),n=+L('sumN')||0,e=hist.length-30-((hist.length-30)%2);if(e-n<40)return;try{const o=await gcall(c,[{text:`Предыдущая сводка:\n${L('sum')||'(нет)'}\n\nНовые сообщения:\n${dump(hist.slice(n,e).filter(m=>!m.h))}\n\nОбнови сводку переписки: важные события, темы, договорённости, общие шутки, динамика отношений. Связным текстом, до 300 слов.`}]);if(o){S('sum',o);S('sumN',String(e))}}catch{}}
 function after(){const n=(+L('cnt')||0)+1;S('cnt',String(n));if(L('am')!=='0'&&n%6==0)autoMem();compress()}
-async function genImg(){const c=cfg(),t=$('#q').value.trim();if(!t){alert('Опиши картинку в поле ввода и нажми 🎨');return}if(busy)return;if(!c.key){$('#set').showModal();return}
- $('#q').value='';rs();busy=true;setSt(true);hist.push({role:'user',parts:[{text:'🎨 '+t}]});save();render();typ(true,'рисую…');
- let p=t;try{p=(await gcall(c,[{text:'Преврати это описание в подробный промпт на английском для генератора изображений. Верни только промпт: '+t}]))||t}catch{}
- const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p.replace(/\s+/g,' ').slice(0,500))}?width=768&height=768&nologo=true&model=flux&seed=${Math.floor(Math.random()*1e6)}`;
- hist.push({role:'model',parts:[{text:`[[img:${url}]]`}]});save();S('last',String(Date.now()));typ(false);busy=false;setSt(false);render()}
-async function voice(blob){const c=cfg();if(!c.key){$('#set').showModal();return}if(blob.size<1500)return;busy=true;setSt(true);typ(true,'слушаю…');
+async function voice(blob){voiceMode=true;const c=cfg();if(!c.key){voiceMode=false;$('#set').showModal();return}if(blob.size<1500){voiceMode=false;return}busy=true;setSt(true);typ(true,'слушаю…');
  try{const b=new Uint8Array(await toWav(blob));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
   const x=await gcall(c,[{inlineData:{mimeType:'audio/wav',data:btoa(s)}},{text:'Дословно расшифруй это голосовое сообщение на языке оригинала. Верни только текст расшифровки без комментариев. Если речи нет, верни пустую строку.'}]);
-  busy=false;typ(false);if(!x){setSt(false);errb('Ничего не расслышал, дорогая. Скажи ещё раз!');return}send('🎤 '+x)}
+  busy=false;typ(false);if(!x){voiceMode=false;setSt(false);errb('Ничего не расслышал, дорогая. Скажи ещё раз!');return}send('🎤 '+x).finally(()=>{voiceMode=false;setSt(false)})}
  catch(e){busy=false;typ(false);setSt(false);errb(friendly(e))}}
 async function toWav(blob){
  const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -149,21 +143,21 @@ async function micToggle(){
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{alert('Нет доступа к микрофону. Разреши его в настройках браузера или приложения.');return}
  chunks=[];rec=new MediaRecorder(st);
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{clearInterval(tmr);st.getTracks().forEach(x=>x.stop());$('#mic').classList.remove('rec');$('#mic').textContent='🎤';$('#q').placeholder=PH;const mt=rec.mimeType;rec=null;voice(new Blob(chunks,{type:mt}))};
+ rec.onstop=()=>{clearInterval(tmr);st.getTracks().forEach(x=>x.stop());$('#mic').classList.remove('rec');$('#mic').textContent='♩';$('#q').placeholder=PH;const mt=rec.mimeType;rec=null;voice(new Blob(chunks,{type:mt}))};
  rec.start();t0=Date.now();$('#mic').classList.add('rec');$('#mic').textContent='⏹';
  tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#q').placeholder='Запись '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'… нажми ⏹';if(s>=120&&rec)rec.stop()},500);
 }
 
-$('#mic').onclick=micToggle;$('#img').onclick=genImg;
+$('#mic').onclick=micToggle;
 const rs=()=>{$('#q').style.height='';$('.bar').classList.remove('on')};
-$('#q').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';$('.bar').classList.toggle('on',!!e.target.value.trim())};
+$('#q').value=L('draft')||'';$('#q').oninput=e=>{S('draft',e.target.value);e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';$('.bar').classList.toggle('on',!!e.target.value.trim())};
 $('#q').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#f').requestSubmit()}};
-$('#f').onsubmit=e=>{e.preventDefault();let t=$('#q').value.trim();if((!t&&!pend)||busy)return;if(pend)t='📷 '+(t||'(фото без подписи)');$('#q').value='';rs();send(t)};
+$('#f').onsubmit=e=>{e.preventDefault();let t=$('#q').value.trim();if((!t&&!pend)||busy)return;if(pend)t='📷 '+(t||'(фото без подписи)');$('#q').value='';S('draft','');rs();const imageData=pend;pend=null;$('#att').classList.remove('on');send(t,imageData)};
 $('#att').onclick=()=>{if(pend){pend=null;$('#att').classList.remove('on');return}$('#attf').click()};
 $('#attf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);pend=cv.toDataURL('image/jpeg',.8).split(',')[1];$('#att').classList.add('on')};im.src=URL.createObjectURL(f)};
-$('#sbt').onclick=()=>{const s=$('#sb'),o=s.style.display=='block';s.style.display=o?'none':'block';if(o){q='';$('#sq').value='';render()}else $('#sq').focus()};
-$('#sq').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
-const TH=[['--c1','Фон чата, верх'],['--c2','Фон чата, низ'],['--ub','Мои сообщения'],['--ubr','Обводка моих'],['--ab','Сообщения ассистента'],['--abr','Обводка ассистента'],['--hd','Шапка'],['--ac','Кнопки и акцент']];
+$('#sbt').onclick=()=>{const s=$('#sb'),o=s.style.display=='block';s.style.display=o?'none':'flex';if(o){q='';$('#sq').value='';render()}else $('#sq').focus()};
+$('#sq').oninput=e=>{q=e.target.value.trim().toLowerCase();matchPos=0;render()};$('#navmatch').onclick=()=>{if(matchIndexes.length){matchPos=(matchPos+1)%matchIndexes.length;render()}};const updateJump=()=>$('#jump').classList.toggle('show',log.scrollHeight-log.clientHeight-log.scrollTop>70);log.addEventListener('scroll',updateJump,{passive:true});$('#jump').onclick=()=>log.scrollTo({top:log.scrollHeight,behavior:'smooth'});
+const TH=[['--c1','Фон чата, верх'],['--c2','Фон чата, низ'],['--ub','Мои сообщения'],['--ubr','Обводка моих'],['--ab','Сообщения собеседника'],['--abr','Обводка собеседника'],['--hd','Шапка'],['--ac','Кнопки и акцент']];
 const th=()=>{try{return JSON.parse(L('theme')||'{}')}catch{return{}}};
 const applyTh=()=>{const t=th();for(const k in t)root.style.setProperty(k,t[k])};
 function buildTh(){const t=$('#thm');t.innerHTML='';TH.forEach(([k,n])=>{const d=document.createElement('div'),i=document.createElement('input');i.type='color';i.value=th()[k]||getComputedStyle(root).getPropertyValue(k).trim();i.oninput=()=>{const o=th();o[k]=i.value;S('theme',JSON.stringify(o));root.style.setProperty(k,i.value)};d.append(n,i);t.append(d)})}
