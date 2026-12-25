@@ -1,4 +1,4 @@
-const C='metta-v11',P=C.split('-')[0]+'-',F=['./','index.html','manifest.webmanifest','personality.txt','avatar.png','icon-192.png','icon-512.png','push.js','config.js'];
+const C='metta-v13',P=C.split('-')[0]+'-',F=['./','index.html','manifest.webmanifest','personality.txt','avatar.png','icon-192.png','icon-512.png','push.js','config.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(f=>c.add(f).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(new URL(e.request.url).origin!==location.origin)return;
