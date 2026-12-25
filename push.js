@@ -31,7 +31,7 @@ async function crop(file){const i=await createImageBitmap(file),q=Math.min(i.wid
  return [192,512].map(n=>{const c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(i,(i.width-q)/2,(i.height-q)/2,q,q,0,0,n,n);return c.toDataURL('image/png')})}
 const say=t=>{try{toast(t)}catch{alert(t)}};
 function ui(){const d=$('#set');if(!d||$('#pn'))return;const w=document.createElement('div');w.id='pnbox';
-  w.innerHTML='<label>Иконка приложения</label><div style="display:flex;gap:8px;align-items:center"><img id="icp" alt="" style="width:48px;height:48px;border-radius:12px"><input type="file" id="icf" accept="image/*" style="display:none"><div class="row" style="flex:1;margin:0"><button type="button" id="icb">Выберите файл</button></div></div>'
+  w.innerHTML='<label>Иконка приложения</label><div style="display:flex;gap:8px;align-items:center"><img id="icp" alt="" style="width:48px;height:48px;border-radius:12px"><input type="file" id="icf" accept="image/*" style="display:none"><div class="row" style="flex:1;margin:0"><button type="button" id="icb" style="font-size:13px;white-space:nowrap">Выберите файл</button></div></div>'
  +'<div style="font-size:.85em;opacity:.8">Чтобы сменить, переустанови приложение.</div>'
  +'<div class="row"><button type="button" id="icr">Вернуть стандартную</button></div>'
  +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pn" style="width:auto;display:inline-block"> Присылать уведомления</label>'
