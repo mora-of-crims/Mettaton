@@ -150,7 +150,7 @@ function mk(){const m=hist.slice(+L('sumN')||0).map(x=>({role:x.role,parts:[{tex
  if(l&&l.role=='user'){const f=outFiles.length?outFiles.map(p=>({inlineData:{mimeType:'image/jpeg',data:p.d}})):(lx.imageData?[{inlineData:{mimeType:'image/jpeg',data:lx.imageData}}]:[]);if(f.length)l.parts=[...f,...l.parts]}
  return m}
 let vrec=false;const setSt=(on,m)=>{const s=$('#st');s.textContent=on?(m=='l'?"★ слушает... ★":(vrec?"★ записывает аудиосообщение ★":"★ печатает... ★")):"★ онлайн ★";s.classList.toggle('blink',on)};
-function typ(on,l){let e=$('#typ');if(!on){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='typ';e.className='w a';log.append(e)}e.innerHTML='<div class="m"><span class="dots"><span></span><span></span><span></span></span>'+(l?' '+l:'')+'</div>';log.scrollTop=log.scrollHeight}
+function typ(on){let e=$('#typ');if(!on){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='typ';e.className='w a';log.append(e)}e.innerHTML='<div class="m"><span class="dots"><span></span><span></span><span></span></span></div>';log.scrollTop=log.scrollHeight}
 function errb(t){const d=document.createElement('div');d.className='err';d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
 async function copy(t,b){const s=clean(t).replace(/\[\[img:.+?\]\]/g,'').trim();try{await navigator.clipboard.writeText(s)}catch{const x=document.createElement('textarea');x.value=s;document.body.append(x);x.select();document.execCommand('copy');x.remove()}const o=b.innerHTML;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';setTimeout(()=>b.innerHTML=o,1200)}
 let rc=0;
