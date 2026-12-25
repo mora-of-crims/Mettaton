@@ -33,7 +33,7 @@ async function crop(file){const i=await createImageBitmap(file),q=Math.min(i.wid
 const say=t=>{try{toast(t)}catch{alert(t)}};
 function ui(){const d=$('#set');if(!d||$('#pn'))return;const w=document.createElement('div');w.id='pnbox';
   w.innerHTML='<label>Иконка приложения</label><div style="display:flex;gap:8px;align-items:center"><img id="icp" alt="" style="width:48px;height:48px;border-radius:12px"><input type="file" id="icf" accept="image/*" style="display:none"><div class="row" style="flex:1;margin:0"><button type="button" id="icb" style="font-size:13px;white-space:nowrap">Выберите файл</button></div></div>'
- +'<div style="font-size:.85em;opacity:.8">После сохранения удали приложение с главного экрана и добавь заново.</div>'
+ +'<div style="font-size:.85em;opacity:.8">Чтобы сменить, переустанови приложение.</div>'
  +'<div class="row"><button type="button" id="icr">Вернуть стандартную</button></div>'
  +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pn" style="width:auto;display:inline-block"> Присылать уведомления</label>'
  +'<div class="row"><button type="button" id="ptest">Проверить уведомление</button></div>';
